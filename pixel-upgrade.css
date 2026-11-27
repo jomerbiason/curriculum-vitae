@@ -1,0 +1,132 @@
+/* ════════════════════════════════════════════════════════════
+   pixel-upgrade.css — loads AFTER your inline <style>.
+   Only changes how things look. No CV content is touched.
+   ════════════════════════════════════════════════════════════ */
+
+/* ── CRISP PIXEL TEXT ── */
+html, body { -webkit-font-smoothing: none; -moz-osx-font-smoothing: grayscale; font-smooth: never; }
+body { line-height: 1.25; }
+
+/* ── BUG FIX: anchor links hid the section title under the sticky header ── */
+section[id] { scroll-margin-top: 76px; }
+
+/* ── BUG FIX: world/fog layers were blurred (blurry "pixels" + heavy on phones) ── */
+#world-canvas, [data-theme="night"] #world-canvas { filter: none; opacity: 0.92; }
+#fog-overlay { filter: none; }
+
+/* ── RETRO SCANLINES (very faint, sits under the header) ── */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 90; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,0.045) 0 1px, transparent 1px 4px);
+}
+
+/* ── PIXEL SCROLLBAR ── */
+html { scrollbar-color: var(--border) var(--panel); }
+::-webkit-scrollbar-thumb { border: 2px solid var(--panel); }
+
+/* ── HEADER ── */
+header { box-shadow: 0 4px 0 #000, 0 8px 0 color-mix(in srgb, var(--border) 45%, transparent); }
+nav a, #theme-btn, .btn-pixel, .chest-link, .chest { transition-timing-function: steps(3, end); }
+nav a { font-size: 10px; }
+nav a.active { box-shadow: inset 0 -3px 0 var(--border); }
+
+/* ── BUG FIX: header squeezed the nav to nothing on phones → wrap onto its own row ── */
+@media (max-width: 700px) {
+  header { flex-wrap: wrap; padding: 6px 0.75rem; row-gap: 4px; }
+  .nav-wrap { order: 3; flex: 1 0 100%; }
+  #theme-btn { margin-left: auto; }
+  section[id] { scroll-margin-top: 112px; }
+}
+
+/* ── HERO ── */
+.hero-text h1 { font-size: 16px; }
+.hero-avatar { outline: 4px solid var(--header); box-shadow: 4px 4px 0 #000, inset 0 0 0 2px rgba(255,255,255,0.35); }
+[data-theme="night"] .hero-avatar { box-shadow: 4px 4px 0 var(--night-border), inset 0 0 0 2px rgba(0,255,136,0.35); }
+
+/* ── PANELS: beveled pixel frames + stepped entrance ── */
+.panel {
+  box-shadow: inset 4px 4px 0 rgba(255,255,255,0.35), inset -4px -4px 0 rgba(0,0,0,0.14), 6px 6px 0 #000;
+  animation-timing-function: steps(6, end);
+}
+[data-theme="night"] .panel {
+  box-shadow: inset 4px 4px 0 rgba(0,255,136,0.12), inset -4px -4px 0 rgba(0,0,0,0.35), 6px 6px 0 var(--night-border);
+}
+.panel-title { font-size: 16px; }
+.dialogue { margin-top: 22px; box-shadow: inset 3px 3px 0 rgba(255,255,255,0.25), inset -3px -3px 0 rgba(0,0,0,0.12); }
+
+/* ── BUG FIX: VT323 has no real italic → faux-italic looked smeared ── */
+.quest-org { font-style: normal; }
+.quest { border-left-width: 6px; }
+
+/* ── BUG FIX: long values (address) crushed the label on phones ── */
+.stat-row { flex-wrap: wrap; row-gap: 2px; }
+.stat-val { min-width: 0; overflow-wrap: anywhere; }
+.stat-key { font-size: 10px; }
+@media (max-width: 600px) { .stat-key { min-width: 100%; } }
+
+/* ── SKILLS: segmented, 8-bit health bars ── */
+.skill-name { font-size: 10px; min-width: 220px; line-height: 1.5; }
+.skill-bar-track { height: 18px; padding: 2px; background: color-mix(in srgb, var(--header) 85%, #000); }
+.skill-bar-fill, [data-theme="night"] .skill-bar-fill {
+  transition: width 1s steps(10, end);
+  background-image: repeating-linear-gradient(90deg, transparent 0 6px, rgba(0,0,0,0.38) 6px 8px);
+}
+@media (max-width: 600px) { .skill-name { min-width: 100%; } .skill-bar-track { min-width: 0; } }
+
+/* ── CARDS ── */
+.chest, .cert-card { box-shadow: inset 3px 3px 0 rgba(255,255,255,0.18), inset -3px -3px 0 rgba(0,0,0,0.18); }
+.chest { cursor: default; } /* BUG FIX: looked clickable but only the button is */
+.chest-name, .cert-card strong, .chest-link, .btn-pixel { font-size: 10px; }
+.cert-card img { image-rendering: auto; }
+
+/* ── BUTTONS: real "press" feel ── */
+.btn-pixel:active { transform: translate(3px, 3px); box-shadow: none; border-bottom-width: 4px; }
+.chest-link:active { transform: translate(2px, 2px); }
+#theme-btn { box-shadow: 3px 3px 0 #000; }
+#theme-btn:active { transform: translate(3px, 3px); box-shadow: none; }
+
+/* ── REFERENCES: remove the browser's default arrow (you already draw ▶) ── */
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+
+/* ── LIGHTBOX ── */
+.lightbox-close { box-shadow: 3px 3px 0 #000; }
+.lightbox img { image-rendering: auto; }
+
+/* ── SCROLL GEM: was overlapping panels on tablets ── */
+@media (max-width: 900px) { .scroll-gem-track { display: none; } }
+
+/* ── BUG FIX: printing left unrevealed panels invisible (animation starts paused) ── */
+@media print {
+  body::after { display: none; }
+  .panel { animation: none !important; opacity: 1 !important; transform: none !important; }
+}
+
+/* ════════ v2: PIXEL ROAD + crisp world canvas ════════ */
+:root { --sw:#d9c9a4; --sw2:#b5a37e; --curb:#8b8b95; --asph:#4a4a52; --dash:#f4d35e; --joint:rgba(0,0,0,.2); --speck:rgba(0,0,0,.2); }
+[data-theme="night"] { --sw:#4d4a5e; --sw2:#3a3849; --curb:#2f2f3c; --asph:#1c1c26; --dash:#c9b45a; --joint:rgba(0,0,0,.35); --speck:rgba(0,0,0,.35); }
+
+#world-canvas, [data-theme="night"] #world-canvas { opacity: 1; filter: none; image-rendering: pixelated; }
+
+/* sidewalk (12px) + curb (3px) + asphalt with dashed centre line; scrolls at 54px/s like the scenery */
+.ground-stripe.ground-stripe {
+  z-index: 0; height: 54px; border-top: 0;
+  background-color: var(--asph);
+  background-image:
+    repeating-linear-gradient(90deg, var(--dash) 0 24px, transparent 24px 48px),
+    repeating-linear-gradient(90deg, var(--joint) 0 3px, transparent 3px 24px),
+    linear-gradient(var(--sw) 0 9px, var(--sw2) 9px 12px),
+    linear-gradient(var(--curb), var(--curb)),
+    radial-gradient(circle at 6px 8px, var(--speck) 1.5px, transparent 2px),
+    radial-gradient(circle at 30px 26px, rgba(255,255,255,.07) 1.5px, transparent 2px);
+  background-size: 48px 3px, 24px 12px, 100% 12px, 100% 3px, 48px 48px, 48px 48px;
+  background-repeat: repeat-x, repeat-x, no-repeat, no-repeat, repeat-x, repeat-x;
+  background-position: 0 33px, 0 0, 0 0, 0 12px, 0 15px, 0 15px;
+  animation: roadScroll2 0.889s linear infinite;
+}
+.ground-stripe.ground-stripe::before { display: none; }
+@keyframes roadScroll2 {
+  from { background-position: 0 33px, 0 0, 0 0, 0 12px, 0 15px, 0 15px; }
+  to   { background-position: -48px 33px, -48px 0, 0 0, 0 12px, -48px 15px, -48px 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .ground-stripe.ground-stripe { animation: none; } }
